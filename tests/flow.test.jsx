@@ -229,3 +229,52 @@ describe('frog chat', () => {
     expect(screen.getByRole('heading', { name: '돌봄 달력' })).toBeInTheDocument();
   });
 });
+
+describe('overview', () => {
+  const room = () => onboarded((s) => {
+    let n = reducer(s, { type: 'addPlant', species: 'stuki', daysAgo: null });
+    n = reducer(n, { type: 'addPlant', species: 'pothos', daysAgo: 0 });
+    return n;
+  });
+
+  it('shows the numbers, each plant with a gauge, and what is coming', () => {
+    renderApp('/home', room());
+    const kpis = screen.getByLabelText('한눈에 보기');
+    expect(within(kpis).getByRole('link', { name: /오늘 할 일\s*1/ })).toBeInTheDocument();
+    expect(within(kpis).getByRole('link', { name: /내 식물\s*2/ })).toBeInTheDocument();
+    expect(within(kpis).getByRole('link', { name: /구조 중\s*0/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '스투키, 물 줄 때예요' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '스킨답서스, 촉촉해요' })).toBeInTheDocument();
+    expect(screen.getAllByLabelText(/물 상태 추정/)).toHaveLength(2);
+    expect(screen.getByText('곧 할 일')).toBeInTheDocument();
+    expect(screen.getByText('이번 주 돌봄')).toBeInTheDocument();
+  });
+
+  it('keeps the numbers out of an empty room', () => {
+    renderApp('/home', onboarded());
+    expect(screen.queryByLabelText('한눈에 보기')).not.toBeInTheDocument();
+    expect(screen.queryByText('이번 주 돌봄')).not.toBeInTheDocument();
+  });
+
+  it('opens the frog at the watering days from the ask box', async () => {
+    const user = userEvent.setup();
+    renderApp('/home', room());
+    await user.click(screen.getByRole('button', { name: /물 줄 날/ }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('filters and searches the plant list', async () => {
+    const user = userEvent.setup();
+    renderApp('/plants', room());
+    expect(screen.getAllByRole('link', { name: /, / })).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: '물 줄 때' }));
+    expect(screen.getByRole('link', { name: /스투키/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /스킨답서스/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '구조 중' }));
+    expect(screen.getByText('조건에 맞는 식물이 없어요.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '전체' }));
+    await user.type(screen.getByLabelText('이름으로 찾기'), '스킨');
+    expect(screen.getByRole('link', { name: /스킨답서스/ })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /스투키/ })).not.toBeInTheDocument();
+  });
+});

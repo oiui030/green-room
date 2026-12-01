@@ -15,7 +15,8 @@ const INSTANT = import.meta.env.MODE === 'test';
 
 // The frog helper, as a chat. The frog asks, you answer by tapping one of its suggestions
 // or by typing. Every reply is scripted; typed text is matched on a few plain words.
-// `plantId` starts the talk about that plant, `intent="sick"` starts at "something looks wrong".
+// `plantId` starts the talk about that plant. `intent` picks where it opens:
+// "sick" at "something looks wrong", "water" at the watering days, "photo" at the photo notice.
 export default function FrogSheet({ plantId = null, intent = null, onClose }) {
   const { state, dispatch } = useStore();
   const navigate = useNavigate();
@@ -151,7 +152,12 @@ export default function FrogSheet({ plantId = null, intent = null, onClose }) {
     return { ...menu('아직 글을 읽고 답하진 못해요.\n아래에서 가까운 걸 골라주세요.') };
   }
 
-  const opening = () => (plantId || intent === 'sick' ? sick(only()) : menu('안녕하세요, 집사님.\n뭘 도와드릴까요?'));
+  const opening = () => {
+    if (plantId || intent === 'sick') return sick(only());
+    if (intent === 'water') return water();
+    if (intent === 'photo' && canPhoto) return askPhoto(only());
+    return menu('안녕하세요, 집사님.\n뭘 도와드릴까요?');
+  };
   const [msgs, setMsgs] = useState(() => (INSTANT ? [{ from: 'frog', ...opening() }] : []));
   // While `typing`, the frog shows three dots instead of its next line, and nothing can be picked.
   const [typing, setTyping] = useState(!INSTANT);

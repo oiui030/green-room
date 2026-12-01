@@ -4,6 +4,7 @@ import { SPECIES, SPECIES_KEYS, fitFor } from '../src/lib/catalog.js';
 import { SYMPTOMS, SYMPTOM_KEYS } from '../src/lib/rescue.js';
 import { allTasks, dueTasks, marksFor, nextWater, upcomingTasks, wateringPaused } from '../src/lib/schedule.js';
 import { initialState, reducer } from '../src/lib/store.jsx';
+import { GAUGE_TICKS, moisture, overview, urgency, weekCare } from '../src/lib/insights.js';
 
 const FRI = '2026-11-20'; // a Friday
 
@@ -203,5 +204,43 @@ describe('photo diagnosis answers', () => {
     const weak = interpret({ species: { ...stuki, score: 0.05 }, health: { isPlant: true, healthy: true, issues: [] }, failed: {} });
     expect(weak.species).toBeNull();
     expect(weak.lines[0]).toBe('어떤 식물인지는 잘 모르겠어요.');
+  });
+});
+
+describe('insights', () => {
+  it('estimates the water gauge from the last watering day', () => {
+    const s = withPlants();
+    const [stuki, pothos, cactus] = s.plants;
+    expect(moisture(stuki, FRI).state).toBe('due');
+    expect(moisture(pothos, FRI)).toMatchObject({ state: 'full', ticks: GAUGE_TICKS, level: 1 });
+    expect(moisture(cactus, FRI)).toMatchObject({ state: 'due', ticks: 0 });
+    expect(moisture(pothos, addDays(FRI, 3)).state).toBe('ok');
+    expect(moisture(pothos, addDays(FRI, 6))).toMatchObject({ state: 'low' });
+    expect(moisture(pothos, addDays(FRI, 6)).ticks).toBeGreaterThanOrEqual(1);
+  });
+
+  it('counts the overview numbers and how soon a task is', () => {
+    let s = withPlants();
+    expect(overview(s, FRI)).toMatchObject({ due: 2, plants: 3, rescues: [] });
+    s = reducer(s, { type: 'startRescue', id: 'p2', symptom: SYMPTOM_KEYS[0], today: FRI });
+    expect(overview(s, FRI).rescues.map((p) => p.id)).toEqual(['p2']);
+    expect(urgency(FRI, FRI)).toEqual({ key: 'now', label: '오늘' });
+    expect(urgency(addDays(FRI, -2), FRI).key).toBe('now');
+    expect(urgency(addDays(FRI, 1), FRI)).toEqual({ key: 'soon', label: '내일' });
+    expect(urgency(addDays(FRI, 7), FRI)).toEqual({ key: 'later', label: '7일 뒤' });
+  });
+
+  it('lays this week out Monday to Sunday and counts only care', () => {
+    const logs = [
+      { id: 'l1', at: FRI, plantId: 'p1', type: 'water' },
+      { id: 'l2', at: FRI, plantId: 'p2', type: 'wipe' },
+      { id: 'l3', at: FRI, plantId: 'p2', type: 'add' },
+      { id: 'l4', at: addDays(FRI, -7), plantId: 'p1', type: 'water' },
+    ];
+    const week = weekCare(logs, FRI);
+    expect(week.map((d) => d.label).join('')).toBe('월화수목금토일');
+    expect(week.map((d) => d.count)).toEqual([0, 0, 0, 0, 2, 0, 0]);
+    expect(week[4].today).toBe(true);
+    expect(week[5].future).toBe(true);
   });
 });

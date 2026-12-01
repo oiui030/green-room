@@ -5,6 +5,7 @@ import Home from './screens/Home.jsx';
 import Care from './screens/Care.jsx';
 import Discover, { Species, Missing } from './screens/Discover.jsx';
 import Plant from './screens/Plant.jsx';
+import Plants from './screens/Plants.jsx';
 import Log from './screens/Log.jsx';
 import Plan from './screens/Plan.jsx';
 import Help from './screens/Help.jsx';
@@ -28,6 +29,7 @@ export default function App() {
       <Route path="/discover" element={<Gate><Discover /></Gate>} />
       <Route path="/species/:key" element={<Gate><Species /></Gate>} />
       <Route path="/plant/:id" element={<Gate><Plant /></Gate>} />
+      <Route path="/plants" element={<Gate><Plants /></Gate>} />
       <Route path="/log" element={<Gate><Log /></Gate>} />
       <Route path="/plan/:id" element={<Gate><Plan /></Gate>} />
       <Route path="/help" element={<Gate><Help /></Gate>} />

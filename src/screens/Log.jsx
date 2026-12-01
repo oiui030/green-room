@@ -5,6 +5,8 @@ import { Page } from '../components/Shell.jsx';
 import { useStore } from '../lib/store.jsx';
 import { todayStr, relativeLabel } from '../lib/dates.js';
 import { plantName } from '../lib/schedule.js';
+import { weekCare } from '../lib/insights.js';
+import { WeekBlocks } from '../components/Charts.jsx';
 
 const ICON = { water: 'drop', wipe: 'leaf', add: 'sprout', rescue: 'sos', recover: 'check' };
 
@@ -14,6 +16,7 @@ export default function Log() {
   const today = todayStr();
   const logs = state.logs.filter((l) => filter === 'all' || l.plantId === filter);
   const days = [...new Set(logs.map((l) => l.at))];
+  const week = weekCare(logs, today);
 
   return (
     <Page tabs>
@@ -26,6 +29,13 @@ export default function Log() {
         </div>
       ) : (
         <>
+          <div className="card col gap-8">
+            <div className="row between">
+              <span className="title-s">이번 주 돌봄</span>
+              <span className="note">{week.reduce((n, d) => n + d.count, 0)}번</span>
+            </div>
+            <WeekBlocks days={week} />
+          </div>
           <div className="chips" role="group" aria-label="식물 고르기">
             <button type="button" className={`chip${filter === 'all' ? ' on' : ''}`} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>전체</button>
             {state.plants.map((p) => (

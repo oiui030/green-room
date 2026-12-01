@@ -292,3 +292,53 @@ a { color: inherit; }
 /* a photo sent to the frog */
 .msg.photo { padding: 4px; }
 .msg-photo { display: block; width: 180px; max-width: 100%; border-radius: 14px 2px 14px 14px; }
+
+/* ---- overview: numbers first, then each plant with a gauge, then the week ---- */
+.hero.compact { min-height: 190px; border-radius: 28px; }
+.hero.compact::before { width: 190px; height: 190px; right: -40px; top: 26px; }
+.hero.compact .hero-frog { right: 10px; top: 40px; }
+.hero.compact .hero-text { max-width: 54%; }
+.hero.compact .h1 { font-size: 24px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpi { min-height: 96px; padding: 12px 12px 10px; border-radius: 20px; background: var(--white); display: flex; flex-direction: column; gap: 2px; text-decoration: none; }
+.kpi-label { font-size: 12px; font-weight: 700; color: var(--gray); }
+.kpi-num { font-size: 30px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.kpi-sub { font-size: 12px; font-weight: 700; color: var(--gray); word-break: keep-all; }
+.askbox { padding: 8px; border-radius: 24px; background: var(--white); display: flex; flex-direction: column; gap: 8px; }
+.ask-field { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 6px 6px 8px; border: none; border-radius: 999px; background: var(--surf); font-size: 15px; font-weight: 700; color: var(--gray); text-align: left; }
+.ask-send { width: 40px; height: 40px; border-radius: 999px; background: var(--ink); color: var(--lime); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ask-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.ask-chips::-webkit-scrollbar { display: none; }
+.ask-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border: none; border-radius: 999px; background: none; font-size: 13px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+.prow { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px; border-radius: 20px; background: var(--white); text-decoration: none; }
+.prow-state { font-size: 13px; font-weight: 700; color: var(--gray); }
+.prow.due .prow-state { color: var(--ink); font-weight: 800; }
+.gauge { display: inline-flex; gap: 2px; width: 92px; flex-shrink: 0; }
+.gauge.wide { display: flex; width: 100%; gap: 3px; }
+.gauge span { flex: 1; height: 16px; border-radius: 3px; background: var(--line); }
+.gauge.wide span { height: 20px; border-radius: 4px; }
+.gauge span.on { background: var(--green); }
+.gauge.low span.on { background: var(--ink); }
+.tasklist { padding: 4px 14px; }
+.taskline { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.taskline + .taskline { border-top: 1px dashed var(--line); }
+.urgency { min-height: 26px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
+.urgency.now { background: var(--ink); color: var(--surf); }
+.urgency.soon { background: var(--sage); }
+.urgency.later { background: var(--pale); }
+.blocks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.blocks-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.blocks-stack { display: flex; flex-direction: column; gap: 3px; }
+.blocks-stack span { height: 14px; border-radius: 4px; background: var(--line); }
+.blocks-stack span.on { background: var(--green); }
+.blocks-col.future .blocks-stack span { background: var(--surf); }
+.blocks-label { font-size: 12px; font-weight: 700; color: var(--gray); text-align: center; }
+.blocks-col.today .blocks-label { color: var(--ink); font-weight: 800; }
+.search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; background: var(--white); }
+.search input { flex: 1; min-width: 0; min-height: 44px; border: none; background: none; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
+.search input::placeholder { color: var(--gray); }
+.search:focus-within { box-shadow: 0 0 0 2px var(--ink); }
+@media (max-width: 360px) {
+  .hero.compact .hero-frog { transform: scale(0.85) rotate(6deg); }
+  .gauge { width: 72px; }
+}

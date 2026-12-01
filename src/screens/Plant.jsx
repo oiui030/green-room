@@ -4,6 +4,8 @@ import Icon, { PlantIcon } from '../components/Icon.jsx';
 import { Page, BackLink } from '../components/Shell.jsx';
 import FrogSheet from '../components/FrogSheet.jsx';
 import { Missing } from './Discover.jsx';
+import { Gauge } from '../components/Charts.jsx';
+import { moisture } from '../lib/insights.js';
 import { useStore } from '../lib/store.jsx';
 import { SPECIES } from '../lib/catalog.js';
 import { todayStr, relativeLabel, diffDays } from '../lib/dates.js';
@@ -20,6 +22,7 @@ export default function Plant() {
   const s = SPECIES[plant.species];
   const today = todayStr();
   const water = nextWater(plant);
+  const m = moisture(plant, today);
   const wipe = nextWipe(plant);
   const days = diffDays(today, plant.addedAt);
 
@@ -52,6 +55,14 @@ export default function Plant() {
           <span className="note">{relativeLabel(plant.rescue.startedAt, today)} 시작</span>
         </Link>
       ) : null}
+      <div className="card col gap-8">
+        <div className="row between">
+          <span className="title-s">물 상태</span>
+          <span className="prow-state">{m.label}</span>
+        </div>
+        <Gauge m={m} wide />
+        <span className="note">마지막으로 물 준 날로 어림한 값이에요.</span>
+      </div>
       <div className="rowcard static">
         <Icon name="drop" size={24} />
         <span className="grow">다음 물</span>
